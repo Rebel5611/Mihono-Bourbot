@@ -318,14 +318,9 @@ class Archipelago(commands.Cog):
             await interaction.followup.send("A server is already running. Please stop it first with /archipelago server stop")
         elif interaction.guild.id not in self.archipelago_instances.keys():
             port = 56113
-            open_port = False
-            while not open_port:
-                open_port = True
-                for instance in self.archipelago_instances.values():
-                    if instance.port == port:
-                        open_port = False
-                if not open_port:
-                    port += 1
+            ports_in_use = map(lambda inst: inst.port, self.archipelago_instances.values())
+            while port in ports_in_use:
+                port += 1
                     
             if port > 56119:
                 await interaction.followup.send("There are no available ports.")
