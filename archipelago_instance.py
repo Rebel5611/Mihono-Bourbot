@@ -4,6 +4,7 @@ import database
 import docker
 from docker import DockerClient
 import enum
+import inflect
 import json
 import ssl
 import typing
@@ -12,6 +13,7 @@ import urllib
 import websockets
 from websockets.protocol import State
 
+inflect_engine = inflect.engine()
 
 class ArchipelagoInstance():
     server_id: int
@@ -195,9 +197,14 @@ class ArchipelagoInstance():
                         receiver = ", ".join([f"<@{user.user_id}>" for user in receiving_users]) if receiving_users else receiving_player.archipelago_alias
                         bounty.quantity -= 1
                         if bounty.notify_on_each or bounty.quantity == 0:
-                            bounties_found += f"{finder} has found {receiver}'s {bounty.item.item_name} at their {location.location_name}!{f" {bounty.quantity} {bounty.item.item_name}{" remains" if bounty.quantity <= 1 else "s remain"}" if bounty.quantity > 0 else ""}\n"
+                            bounties_found += f"{finder} has found {receiver}'s {bounty.item.item_name} at their {location.location_name}!"
                             if bounty.quantity == 0:
                                 receiving_player.bounties.remove(bounty)
+                            else:
+                                name_split = bounty.item.item_name.split()
+                                name_split[-1] = inflect_engine.plural(name_split[-1], bounty.quantity)
+                                bounties_found += f" {bounty.quantity} {" ".join(name_split)} {"remains" if bounty.quantity == 1 else "remain"}"
+                            bounties_found += "\n"
                         database.commit()
                 if bounties_found := bounties_found.strip():
                     await self.send_message(bounties_found)
