@@ -194,7 +194,7 @@ class Archipelago(commands.Cog):
             for item_name in item_names:
                 result = self._add_bounty(item_name, players)
                 response += result[0]
-                ephemeral = False if not result[1] else ephemeral
+                ephemeral = result[1] and ephemeral
             await interaction.response.send_message(response.strip(), ephemeral=ephemeral)
         else:
             await interaction.response.send_message("No player found. Either your aliases are incorrect, or I haven't connected to the server", ephemeral=True)
