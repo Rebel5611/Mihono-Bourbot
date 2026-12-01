@@ -211,7 +211,7 @@ class Archipelago(commands.Cog):
             for item_name in item_names:
                 result = self._add_bounty(item_name, players)
                 response += result[0]
-                ephemeral = False if not result[1] else ephemeral
+                ephemeral = result[1] and ephemeral
             await interaction.response.send_message(response.strip(), ephemeral=ephemeral)
         else:
             await interaction.response.send_message("No player found. Either your aliases are incorrect, or I haven't connected to the server", ephemeral=True)
@@ -340,14 +340,9 @@ class Archipelago(commands.Cog):
             await interaction.followup.send("A server is already running. Please stop it first with /archipelago server stop")
         elif interaction.guild.id not in self.archipelago_instances.keys():
             port = 56113
-            open_port = False
-            while not open_port:
-                open_port = True
-                for instance in self.archipelago_instances.values():
-                    if instance.port == port:
-                        open_port = False
-                if not open_port:
-                    port += 1
+            ports_in_use = map(lambda inst: inst.port, self.archipelago_instances.values())
+            while port in ports_in_use:
+                port += 1
                     
             if port > 56119:
                 await interaction.followup.send("There are no available ports.")
