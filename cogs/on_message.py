@@ -25,9 +25,9 @@ class OnMessage(commands.Cog):
         reactionImages = os.listdir('images/replies')
         if message.guild:
             server = database.get_server(message.guild.id)
-            if message.author != self.client.user and message.channel.id == server.memes_channel and (int) (random.random() * 25) == 0:
+            if message.author != self.client.user and message.channel.id == server.memes_channel and random.randint(0, 25) == 0:
                 await message.reply(file = discord.File(
-                    'images/replies/' + reactionImages[(int) (random.random() * len(reactionImages))]
+                    'images/replies/' + reactionImages[random.randrange(0, len(reactionImages))]
                 ))
                 
 async def setup(client):
