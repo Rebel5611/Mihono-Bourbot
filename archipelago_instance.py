@@ -12,6 +12,7 @@ import uuid
 import urllib
 import websockets
 from websockets.protocol import State
+import yaml
 
 inflect_engine = inflect.engine()
 
@@ -20,6 +21,7 @@ class ArchipelagoInstance():
     discord_client = None
     port: int
     docker_client: DockerClient
+    config_file_path = f"/server/archipelago/{self.server_id}/host.yaml"
     
     server: typing.Container = None
     archipelago_client: asyncio.Task = None
@@ -61,7 +63,12 @@ class ArchipelagoInstance():
             print(f"An unexpected error occurred: {e}")
 
         self.docker_client.images.build(path="/server/archipelago/", dockerfile="Run", tag="archipelago-run", rm=True)
-        self.server = self.docker_client.containers.run("archipelago-run", name=f"archipelago-run-{self.server_id}", stdin_open=True, tty=False, remove=True, detach=True, ports={'38281/tcp': self.port}, volumes=[f"/home/rebel5611/mihono_bourbot/serverdata/archipelago/{self.server_id}/output:/server/output"], network="archipelago")
+        
+        volumes = [f"/home/rebel5611/mihono_bourbot/serverdata/archipelago/{self.server_id}/output:/server/output"]
+        if os.path.isfile(self.config_file_path): 
+            volumes.append(self.config_file_path)
+        
+        self.server = self.docker_client.containers.run("archipelago-run", name=f"archipelago-run-{self.server_id}", stdin_open=True, tty=False, remove=True, detach=True, ports={'38281/tcp': self.port}, volumes=volumes, network="archipelago")
         self.disconnected_intentionally = False
         self.reconnect_delay = self.default_reconnect_delay
         self.archipelago_client = asyncio.create_task(self.connect_to_multiworld(f"ws://archipelago-run-{self.server_id}:38281"), name="archipelago client")
@@ -128,10 +135,16 @@ class ArchipelagoInstance():
             raise
 
         if cmd == 'RoomInfo':
+            password = None
+            
+            if os.path.isfile(self.config_file_path):
+                with open(self.config_file_path, "r", encoding="utf-8") as file:
+                    password = yaml.safe_load(file).password
+            
             payload = {
                 'cmd': 'Connect',
                 'name': 'Mihono Bourbot',
-                'password': , 
+                'password': password, 
                 'version': self.tuplize_version("0.6.8"),
                 'tags': {"AP", "TextOnly"}, 
                 'items_handling': 0b000,

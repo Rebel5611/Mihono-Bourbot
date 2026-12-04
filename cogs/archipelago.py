@@ -392,8 +392,16 @@ class Archipelago(commands.Cog):
             await interaction.followup.send("Server stopped")  
 
     def generate_multiworld(self, server_id: int):
+        volumes = [f"/home/rebel5611/mihono_bourbot/serverdata/archipelago/{server_id}/output:/server/output",
+                   f"/home/rebel5611/mihono_bourbot/serverdata/archipelago/{server_id}/Players:/server/Players",
+                   f"/home/rebel5611/mihono_bourbot/serverdata/archipelago/{server_id}/Worlds:/server/custom_worlds"]
+        
+        config_file_path = f"/server/archipelago/{self.server_id}/host.yaml"
+        if os.path.isfile(config_file_path): 
+            volumes.append(config_file_path)
+        
         self.docker_client.images.build(path="/server/archipelago/", dockerfile="Generate", tag="archipelago-generate", rm=True)
-        return self.docker_client.containers.run("archipelago-generate", name=f"archipelago-generate-{server_id}", remove=True, detach=True, volumes=[f"/home/rebel5611/mihono_bourbot/serverdata/archipelago/{server_id}/output:/server/output", f"/home/rebel5611/mihono_bourbot/serverdata/archipelago/{server_id}/Players:/server/Players", f"/home/rebel5611/mihono_bourbot/serverdata/archipelago/{server_id}/Worlds:/server/custom_worlds"]).wait()
+        return self.docker_client.containers.run("archipelago-generate", name=f"archipelago-generate-{server_id}", remove=True, detach=True, volumes=volumes).wait()
 
 async def setup(client):
     await client.add_cog(Archipelago(client))
