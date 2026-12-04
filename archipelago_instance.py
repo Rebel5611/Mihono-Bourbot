@@ -131,7 +131,7 @@ class ArchipelagoInstance():
             payload = {
                 'cmd': 'Connect',
                 'name': 'Mihono Bourbot',
-                'password': database.get_server(self.server_id).archipelago_password, 
+                'password': , 
                 'version': self.tuplize_version("0.6.8"),
                 'tags': {"AP", "TextOnly"}, 
                 'items_handling': 0b000,

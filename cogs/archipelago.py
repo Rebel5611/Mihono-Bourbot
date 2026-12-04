@@ -45,16 +45,6 @@ class Archipelago(commands.Cog):
             await interaction.response.send_message("Saved as reporting channel")
         else:
             await interaction.response.send_message("You do not have permission to run this command!", ephemeral=True)
-            
-    @archipelago.command(name="set_server_password", description = "Sets the password used to log in to the Archipelago server")
-    async def set_server_password(self, interaction: Interaction, archipelago_password: str):
-        if interaction.user.guild_permissions.manage_guild:
-            server = database.get_server(interaction.guild.id)
-            server.archipelago_password = archipelago_password
-            database.commit()
-            await interaction.response.send_message(f"Saved {archipelago_password} as the server's password", ephemeral=True)
-        else:
-            await interaction.response.send_message("You do not have permission to run this command!", ephemeral=True)
 
     @archipelago.command(name="set_aliases", description = "Set your Archipelago aliases as a comma seperated list")
     async def set_aliases(self, interaction: Interaction, aliases: str):
@@ -80,6 +70,23 @@ class Archipelago(commands.Cog):
         database.commit()
         await interaction.response.send_message(f"Saved!", ephemeral=True)
 
+    @archipelago.command(name="upload_server_settings", description = "Upload server settings yaml to use when generating and running an Archipelago game")
+    async def upload_server_settings(self, interaction: Interaction, attachment: discord.Attachment):
+        if interaction.user.guild_permissions.manage_guild:
+            name, extension = os.path.splitext(attachment.filename)
+            if extension.lower() == ".yaml":
+                try:
+                    os.remove(f"/server/archipelago/{interaction.guild.id}/host.yaml")
+                except FileNotFoundError:
+                    pass
+
+                await attachment.save(fp=f"/server/archipelago/{interaction.guild.id}/host.yaml")
+                await interaction.response.send_message("File saved!", ephemeral=True)
+            else:
+                await interaction.response.send_message("Invalid file type! Please upload a single .yaml", ephemeral=True)
+        else:
+            await interaction.response.send_message("You do not have permission to run this command!", ephemeral=True)
+
     @archipelago.command(name="upload_yamls", description = "Upload yamls to use when generating a new Archipelago game")
     async def upload_yamls(self, interaction: Interaction, attachment: discord.Attachment):
         name, extension = os.path.splitext(attachment.filename)
@@ -101,7 +108,7 @@ class Archipelago(commands.Cog):
                 os.remove(f)
 
             os.makedirs(f"/server/archipelago/{interaction.guild.id}/Players/", exist_ok=True)
-            await attachment.save(fp=f"/server/archipelago/{interaction.guild.id}/Players/" + attachment.filename)
+            await attachment.save(fp=f"/server/archipelago/{interaction.guild.id}/Players/{attachment.filename}")
             await interaction.response.send_message("File saved!", ephemeral=True)
         else:
             await interaction.response.send_message("Invalid file type! Please upload a .zip file or a single .yaml", ephemeral=True)
@@ -127,7 +134,7 @@ class Archipelago(commands.Cog):
                 os.remove(f)
 
             os.makedirs(f"/server/archipelago/{interaction.guild.id}/Worlds/", exist_ok=True)
-            await attachment.save(fp=f"/server/archipelago/{interaction.guild.id}/Worlds/" + attachment.filename)
+            await attachment.save(fp=f"/server/archipelago/{interaction.guild.id}/Worlds/{attachment.filename}")
             await interaction.response.send_message("File saved!", ephemeral=True)
         else:
             await interaction.response.send_message("Invalid file type! Please upload a .zip file or a single .apworld", ephemeral=True)

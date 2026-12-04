@@ -9,7 +9,6 @@ class Server(base):
     __tablename__ = "server"
 
     server_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    archipelago_password: Mapped[Optional[str]] = mapped_column(String)
     reporting_channel: Mapped[Optional[int]] = mapped_column(Integer)
     memes_channel: Mapped[Optional[int]] = mapped_column(Integer)
 
