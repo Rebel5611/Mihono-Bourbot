@@ -12,6 +12,7 @@ class Server(base):
     archipelago_password: Mapped[Optional[str]] = mapped_column(String)
     reporting_channel: Mapped[Optional[int]] = mapped_column(Integer)
     memes_channel: Mapped[Optional[int]] = mapped_column(Integer)
+    webhook_url: Mapped[Optional[str]] = mapped_column(String)
 
     users: Mapped[list["User"]] = relationship("User", back_populates="server", cascade="all, delete-orphan")
     players: Mapped[list["Player"]] = relationship("Player", back_populates="server", cascade="all, delete-orphan")
