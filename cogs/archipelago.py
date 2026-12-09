@@ -179,6 +179,7 @@ class Archipelago(commands.Cog):
                 server = database.get_server(interaction.guild.id)
                 server.players.clear()
                 server.games.clear()
+                server.server_name = interaction.guild.name
                 database.commit()
             else:
                 await interaction.channel.send("Multiworld generation failed")
