@@ -63,7 +63,7 @@ class Archipelago(commands.Cog):
                 return await interaction.response.send_message("You must supply at least one of URL or webhook name", ephemeral = True)
             if webhook_url is None:
                 hooks = await interaction.guild.webhooks()
-                hook_with_name = next(filter(lambda h: h.name == webhook_name, hooks))
+                hook_with_name = next(filter(lambda h: h.name == webhook_name, hooks), None)
                 if hook_with_name is None:
                     return await interaction.response.send_message("Could not find webhook with supplied name", ephemeral = True)
                 webhook_url = hook_with_name.url
