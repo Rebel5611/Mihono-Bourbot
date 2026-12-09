@@ -61,13 +61,13 @@ class Archipelago(commands.Cog):
         if interaction.user.guild_permissions.manage_guild:
             if webhook_url is None and webhook_name is None:
                 return await interaction.response.send_message("You must supply at least one of URL or webhook name", ephemeral = True)
+            server = database.get_server(interaction.guild.id)
             if webhook_url is None:
                 hooks = await interaction.guild.webhooks()
-                hook_with_name = next(filter(lambda h: h.name == webhook_name, hooks), None)
+                hook_with_name = next(filter(lambda h: h.name == webhook_name and h.channel_id == server.reporting_channel, hooks), None)
                 if hook_with_name is None:
                     return await interaction.response.send_message("Could not find webhook with supplied name", ephemeral = True)
                 webhook_url = hook_with_name.url
-            server = database.get_server(interaction.guild.id)
             server.webhook_url = webhook_url
             database.commit()
             await interaction.response.send_message("Saved webhook URL for this server", ephemeral = True)
