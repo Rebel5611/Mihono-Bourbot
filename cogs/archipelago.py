@@ -46,6 +46,24 @@ class Archipelago(commands.Cog):
         else:
             await interaction.response.send_message("You do not have permission to run this command!", ephemeral=True)
 
+    @archipelago.command(name="set_webhook_url", description = "Set the webhook URL for the ArchipelagoViewer to send updates with")
+    async def set_webhook_url(self, interaction: Interaction, webhook_url: str | None = None, webhook_name: str | None = None):
+        if interaction.user.guild_permissions.manage_guild:
+            if webhook_url is None and webhook_name is None:
+                return await interaction.response.send_message("You must supply at least one of URL or webhook name", ephemeral = True)
+            server = database.get_server(interaction.guild.id)
+            if webhook_url is None:
+                hooks = await interaction.guild.webhooks()
+                hook_with_name = next(filter(lambda h: h.name == webhook_name and h.channel_id == server.reporting_channel, hooks), None)
+                if hook_with_name is None:
+                    return await interaction.response.send_message("Could not find webhook with supplied name", ephemeral = True)
+                webhook_url = hook_with_name.url
+            server.webhook_url = webhook_url
+            database.commit()
+            await interaction.response.send_message("Saved webhook URL for this server", ephemeral = True)
+        else:
+            await interaction.response.send_message("You do not have permission to run this command!", ephemeral = True)
+
     @archipelago.command(name="set_aliases", description = "Set your Archipelago aliases as a comma seperated list")
     async def set_aliases(self, interaction: Interaction, aliases: str):
         user = database.get_user(interaction.guild.id, interaction.user.id)
