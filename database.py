@@ -9,10 +9,10 @@ class Server(base):
     __tablename__ = "server"
 
     server_id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    archipelago_password: Mapped[Optional[str]] = mapped_column(String)
     reporting_channel: Mapped[Optional[int]] = mapped_column(Integer)
     memes_channel: Mapped[Optional[int]] = mapped_column(Integer)
     server_name: Mapped[str] = mapped_column(String)
+    webhook_url: Mapped[Optional[str]] = mapped_column(String)
 
     users: Mapped[list["User"]] = relationship("User", back_populates="server", cascade="all, delete-orphan")
     players: Mapped[list["Player"]] = relationship("Player", back_populates="server", cascade="all, delete-orphan")
