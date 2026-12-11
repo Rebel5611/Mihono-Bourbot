@@ -315,8 +315,8 @@ class Archipelago(commands.Cog):
         
         for player in server.players:
             if player.bounties:
-                if users := [f"<@{user.user_id}>" for user in database.get_users_by_player(player)]:
-                    bounties += f"{", ".join(users)}'s {player.game_name}:\n"
+                if mentions := ", ".join(f"<@{user.user_id}>" for user in database.get_users_by_player(player)):
+                    bounties += f"{mentions}'s {player.game_name}:\n"
                 else:
                     bounties += f"{player.archipelago_alias}'s {player.game_name}:\n"
 
