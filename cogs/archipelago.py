@@ -25,7 +25,7 @@ class Archipelago(commands.Cog):
         
         self.archipelago_instances: dict[int, ArchipelagoInstance] = {}
     
-    @archipelago.command(name="get_server_address", description = "Get the address to join the Archipelago server")
+    @archipelago.command(name="get_server_address", description="Get the address to join the Archipelago server")
     async def get_server_address(self, interaction: Interaction):
         role = discord.utils.get(interaction.guild.roles, name="Archipelago")
         if role in interaction.user.roles and interaction.guild.id in self.archipelago_instances:
@@ -36,7 +36,7 @@ class Archipelago(commands.Cog):
         else:
             await interaction.response.send_message("You do not have access to this server.", ephemeral=True)
 
-    @archipelago.command(name="set_reporting_channel", description = "Set the current channel as the Archipelago reporting channel")
+    @archipelago.command(name="set_reporting_channel", description="Set the current channel as the Archipelago reporting channel")
     async def set_reporting_channel(self, interaction: Interaction):
         if interaction.user.guild_permissions.manage_guild:
             server = database.get_server(interaction.guild.id)
@@ -46,31 +46,31 @@ class Archipelago(commands.Cog):
         else:
             await interaction.response.send_message("You do not have permission to run this command!", ephemeral=True)
 
-    @archipelago.command(name="set_aliases", description = "Set your Archipelago aliases as a comma seperated list")
+    @archipelago.command(name="set_aliases", description="Set your Archipelago aliases as a comma seperated list")
     async def set_aliases(self, interaction: Interaction, aliases: str):
         user = database.get_user(interaction.guild.id, interaction.user.id)
-        user.aliases = set([alias for raw_alias in aliases.split(',') if (alias := raw_alias.strip())])
+        user.aliases = set(alias for raw_alias in aliases.split(',') if (alias := raw_alias.strip()))
         database.commit()
         await interaction.response.send_message(f"Saved!", ephemeral=True)
 
-    @archipelago.command(name="add_aliases", description = "Add to your current Archipelago aliases with a comma seperated list")
+    @archipelago.command(name="add_aliases", description="Add to your current Archipelago aliases with a comma seperated list")
     async def add_aliases(self, interaction: Interaction, aliases: str):
         user = database.get_user(interaction.guild.id, interaction.user.id)
-        user.aliases.extend(set([alias for raw_alias in aliases.split(',') if (alias := raw_alias.strip())]))
+        user.aliases.extend(alias for raw_alias in aliases.split(',') if (alias := raw_alias.strip()))
         user.aliases = set(user.aliases)
         database.commit()
         await interaction.response.send_message(f"Saved!", ephemeral=True)
 
-    @archipelago.command(name="remove_aliases", description = "Remove Archipelago aliases with a comma seperated list")
+    @archipelago.command(name="remove_aliases", description="Remove Archipelago aliases with a comma seperated list")
     async def remove_aliases(self, interaction: Interaction, aliases: str):
         user = database.get_user(interaction.guild.id, interaction.user.id)
-        for alias in set([alias for raw_alias in aliases.split(',') if (alias := raw_alias.strip())]):
+        for alias in set(alias for raw_alias in aliases.split(',') if (alias := raw_alias.strip())):
             if alias in user.aliases:
                 user.aliases.remove(alias)
         database.commit()
         await interaction.response.send_message(f"Saved!", ephemeral=True)
 
-    @archipelago.command(name="upload_server_settings", description = "Upload server settings yaml to use when generating and running an Archipelago game")
+    @archipelago.command(name="upload_server_settings", description="Upload server settings yaml to use when generating and running an Archipelago game")
     async def upload_server_settings(self, interaction: Interaction, attachment: discord.Attachment):
         if interaction.user.guild_permissions.manage_guild:
             name, extension = os.path.splitext(attachment.filename)
@@ -87,7 +87,7 @@ class Archipelago(commands.Cog):
         else:
             await interaction.response.send_message("You do not have permission to run this command!", ephemeral=True)
 
-    @archipelago.command(name="upload_yamls", description = "Upload yamls to use when generating a new Archipelago game")
+    @archipelago.command(name="upload_yamls", description="Upload yamls to use when generating a new Archipelago game")
     async def upload_yamls(self, interaction: Interaction, attachment: discord.Attachment):
         name, extension = os.path.splitext(attachment.filename)
         if extension.lower() == ".zip":
@@ -113,7 +113,7 @@ class Archipelago(commands.Cog):
         else:
             await interaction.response.send_message("Invalid file type! Please upload a .zip file or a single .yaml", ephemeral=True)
             
-    @archipelago.command(name="upload_apworlds", description = "Upload custom apworlds to use when generating a new Archipelago game")
+    @archipelago.command(name="upload_apworlds", description="Upload custom apworlds to use when generating a new Archipelago game")
     async def upload_apworlds(self, interaction: Interaction, attachment: discord.Attachment):
         name, extension = os.path.splitext(attachment.filename)
         if extension.lower() == ".zip":
@@ -139,7 +139,7 @@ class Archipelago(commands.Cog):
         else:
             await interaction.response.send_message("Invalid file type! Please upload a .zip file or a single .apworld", ephemeral=True)
 
-    @archipelago.command(name="generate_game", description = "Generate a new Archipelago game")
+    @archipelago.command(name="generate_game", description="Generate a new Archipelago game")
     async def generate_game(self, interaction: Interaction):
         if interaction.guild.id in self.archipelago_instances and (instance := self.archipelago_instances[interaction.guild.id]) and instance.check_server_status():
             await interaction.response.send_message("There is a running server. Please stop the server before generating a new game.", ephemeral=True)
@@ -190,7 +190,7 @@ class Archipelago(commands.Cog):
             else:
                 await interaction.channel.send("Multiworld generation failed")
 
-    @bounty_board.command(name= "add_bounty", description = "Add a bounty for one of your Archipelago items")
+    @bounty_board.command(name="add_bounty", description="Add a bounty for one of your Archipelago items")
     async def add_bounty(self, interaction: Interaction, item_name: str, alias: str | None, quantity: int=1, notify_on_each: bool=True, count_previous: bool=False):
         if alias:
             players = [database.get_player_by_alias(interaction.guild.id, alias)]
@@ -203,10 +203,10 @@ class Archipelago(commands.Cog):
         else:
             await interaction.response.send_message("No player found. Either your alias is incorrect, or I haven't connected to the server", ephemeral=True)
 
-    @bounty_board.command(name= "add_bounties", description = "Add a bounty for one or more of your Archipelago items, as a comma seperated list")
+    @bounty_board.command(name="add_bounties", description="Add a bounty for one or more of your Archipelago items, as a comma seperated list")
     async def add_bounties(self, interaction: Interaction, item_names: str, aliases: str | None):
         if aliases:
-            aliases = set([alias for raw_alias in aliases.split(',') if (alias := raw_alias.strip())])
+            aliases = set(alias for raw_alias in aliases.split(',') if (alias := raw_alias.strip()))
             players = [database.get_player_by_alias(interaction.guild.id, alias) for alias in aliases]
         else:
             players = database.get_players_by_user(database.get_user(interaction.guild.id, interaction.user.id))
@@ -214,7 +214,7 @@ class Archipelago(commands.Cog):
         if players:
             ephemeral = True
             response = ""
-            item_names = set([item_name for raw_item_name in item_names.split(',') if (item_name := raw_item_name.strip())])
+            item_names = set(item_name for raw_item_name in item_names.split(',') if (item_name := raw_item_name.strip()))
             for item_name in item_names:
                 result = self._add_bounty(item_name, players)
                 response += result[0]
@@ -245,17 +245,17 @@ class Archipelago(commands.Cog):
                 database.commit()
                 users = database.get_users_by_player(player_item[0])
                 if users:
-                    names = ", ".join([f"<@{user.user_id}>" for user in users])
+                    names = ", ".join(f"<@{user.user_id}>" for user in users)
                 else:
                     names = player_item[0].archipelago_alias
                 return (f"Bounty added for {names}'s {item_name}{f" ({quantity}x)" if quantity > 1 else ""}!\n", False)
             else:
                 return (f"Bounty already exists for your {item_name}\n", True)
 
-    @bounty_board.command(name= "remove_bounties", description = "Remove one or more of your Archipelago bounties, as a comma seperated list")
+    @bounty_board.command(name="remove_bounties", description="Remove one or more of your Archipelago bounties, as a comma seperated list")
     async def remove_bounties(self, interaction: Interaction, item_names: str, aliases: str | None):
         if aliases:
-            aliases = set([alias for raw_alias in aliases.split(',') if (alias := raw_alias.strip())])
+            aliases = set(alias for raw_alias in aliases.split(',') if (alias := raw_alias.strip()))
             players = [database.get_player_by_alias(interaction.guild.id, alias) for alias in aliases]
         else:
             players = database.get_players_by_user(database.get_user(interaction.guild.id, interaction.user.id))
@@ -263,7 +263,7 @@ class Archipelago(commands.Cog):
         if players:
             ephemeral = True
             response = ""
-            item_names = set([item_name for raw_item_name in item_names.split(',') if (item_name := raw_item_name.strip())])
+            item_names = set(item_name for raw_item_name in item_names.split(',') if (item_name := raw_item_name.strip()))
             for item_name in item_names:
                 result = self._remove_bounty(item_name, players)
                 response += result[0]
@@ -286,10 +286,10 @@ class Archipelago(commands.Cog):
             player_bounty = player_bounties[0]
             player_bounty[0].bounties.remove(player_bounty[1])
             database.commit()
-            return (f"Bounty for {", ".join([f"<@{user.user_id}>" for user in database.get_users_by_player(player_bounty[0])])}'s {item_name} removed!\n", False)
+            return (f"Bounty for {", ".join(f"<@{user.user_id}>" for user in database.get_users_by_player(player_bounty[0]))}'s {item_name} removed!\n", False)
 
 
-    @bounty_board.command(name= "show_bounties", description = "Get the current Archipelago bounties")
+    @bounty_board.command(name="show_bounties", description="Get the current Archipelago bounties")
     async def show_bounties(self, interaction: Interaction):
         server = database.get_server(interaction.guild.id)
         bounties = ""
@@ -310,7 +310,7 @@ class Archipelago(commands.Cog):
         else:
             await interaction.response.send_message("There are no current bounties!", ephemeral=True)
             
-    @archipelago.command(name= "get_item_lists", description = "Get the list of item names for your game(s)")
+    @archipelago.command(name="get_item_lists", description="Get the list of item names for your game(s)")
     async def get_item_lists(self, interaction: Interaction, alias: str | None):
         await interaction.response.defer(ephemeral=True)
         server = database.get_server(interaction.guild.id)
@@ -321,7 +321,7 @@ class Archipelago(commands.Cog):
         
         if len(players) == 1:
             game = database.get_game(server_id=server.server_id, game_name=players[0].game_name)
-            content = "\n".join([item.item_name for item in game.items])
+            content = "\n".join(item.item_name for item in game.items)
             outfile = discord.File(io.BytesIO(content.encode('utf-8')), filename=f"{players[0].game_name} Items.txt")
             await interaction.followup.send("Item list:", file=outfile, ephemeral=True)
         elif players:
@@ -329,7 +329,7 @@ class Archipelago(commands.Cog):
             with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
                 for player in players:
                     game = database.get_game(server_id=server.server_id, game_name=player.game_name)
-                    content = "\n".join([item.item_name for item in game.items])
+                    content = "\n".join(item.item_name for item in game.items)
                     zip_file.writestr(f"{player.game_name} Items.txt", content)
             zip_buffer.seek(0)
             outfile = discord.File(fp=zip_buffer, filename="Item Lists.zip")
@@ -337,7 +337,7 @@ class Archipelago(commands.Cog):
         else:
             await interaction.followup.send("No player found. Either your alias is incorrect, or I haven't connected to the server", ephemeral=True)
             
-    @server.command(name="start", description = "Start the Archipelago server")
+    @server.command(name="start", description="Start the Archipelago server")
     async def start(self, interaction: Interaction):
         await interaction.response.defer()
         
@@ -360,7 +360,7 @@ class Archipelago(commands.Cog):
         self.archipelago_instances[interaction.guild.id].start_server()
         await interaction.followup.send("Server started")
             
-    @server.command(name="stop", description = "Stop the Archipelago server")
+    @server.command(name="stop", description="Stop the Archipelago server")
     async def stop(self, interaction: Interaction):
         await interaction.response.defer()
          

@@ -6,6 +6,7 @@ from docker import DockerClient
 import enum
 import inflect
 import json
+import os
 import ssl
 import typing
 import uuid
@@ -21,7 +22,7 @@ class ArchipelagoInstance():
     discord_client = None
     port: int
     docker_client: DockerClient
-    config_file_path = f"/server/archipelago/{self.server_id}/host.yaml"
+    config_file_path: str
     
     server: typing.Container = None
     archipelago_client: asyncio.Task = None
@@ -36,6 +37,7 @@ class ArchipelagoInstance():
         self.discord_client = discord_client
         self.port = port
         self.docker_client = docker_client
+        self.config_file_path = f"/server/archipelago/{server_id}/host.yaml"
         
         self.decode = json.JSONDecoder(object_hook=self._object_hook).decode
         self.custom_hooks = {
@@ -206,8 +208,8 @@ class ArchipelagoInstance():
                         receiving_users = database.get_users_by_player(receiving_player)
                         finding_users = database.get_users_by_player(finding_player)
 
-                        finder = ", ".join([f"<@{user.user_id}>" for user in finding_users]) if finding_users else finding_player.archipelago_alias
-                        receiver = ", ".join([f"<@{user.user_id}>" for user in receiving_users]) if receiving_users else receiving_player.archipelago_alias
+                        finder = ", ".join(f"<@{user.user_id}>" for user in finding_users) if finding_users else finding_player.archipelago_alias
+                        receiver = ", ".join(f"<@{user.user_id}>" for user in receiving_users) if receiving_users else receiving_player.archipelago_alias
                         bounty.quantity -= 1
                         if bounty.notify_on_each or bounty.quantity == 0:
                             bounties_found += f"{finder} has found {receiver}'s {bounty.item.item_name} at their {location.location_name}!"
