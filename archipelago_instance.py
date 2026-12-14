@@ -66,7 +66,7 @@ class ArchipelagoInstance():
 
         self.docker_client.images.build(path="/server/archipelago/", dockerfile="Run", tag="archipelago-run", rm=True)
         
-        volumes = [f"/home/rebel5611/mihono_bourbot/serverdata/archipelago/{self.server_id}/output:/server/output"]
+        volumes = [f"~/mihono_bourbot/serverdata/archipelago/{self.server_id}/output:/server/output"]
         if os.path.isfile(self.config_file_path): 
             volumes.append(self.config_file_path)
         
@@ -199,23 +199,22 @@ class ArchipelagoInstance():
                 receiving_player = database.get_player(self.server_id, int(args['receiving']))
                 item = database.get_item(self.server_id, receiving_player.game_name, int(args['item'].item))
                 location = database.get_location(self.server_id, finding_player.game_name, int(args['item'].location))
-                database.create_received_item(self.server_id, receiving_player.slot, receiving_player.game_name, item.item_id, location.location_id)
+                received_item = database.create_received_item(self.server_id, finding_player.slot, receiving_player.slot, receiving_player.game_name, item.item_id, location.location_id)
                 database.commit()
 
                 bounties_found = ""
                 for bounty in item.bounties:
-                    if bounty.slot == receiving_player.slot:
+                    if bounty.slot == receiving_player.slot and bounty.quantity > 0:
                         receiving_users = database.get_users_by_player(receiving_player)
                         finding_users = database.get_users_by_player(finding_player)
 
                         finder = ", ".join(f"<@{user.user_id}>" for user in finding_users) if finding_users else finding_player.archipelago_alias
                         receiver = ", ".join(f"<@{user.user_id}>" for user in receiving_users) if receiving_users else receiving_player.archipelago_alias
                         bounty.quantity -= 1
+                        bounty.received_ids.append(received_item.rowid)
                         if bounty.notify_on_each or bounty.quantity == 0:
                             bounties_found += f"{finder} has found {receiver}'s {bounty.item.item_name} at their {location.location_name}!"
-                            if bounty.quantity == 0:
-                                receiving_player.bounties.remove(bounty)
-                            else:
+                            if bounty.quantity != 0:
                                 name_split = bounty.item.item_name.split()
                                 name_split[-1] = inflect_engine.plural(name_split[-1], bounty.quantity)
                                 bounties_found += f" {bounty.quantity} {" ".join(name_split)} {"remains" if bounty.quantity == 1 else "remain"}"

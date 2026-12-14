@@ -271,8 +271,8 @@ class Archipelago(commands.Cog):
             else:
                 return (f"Bounty already exists for your {item_name}\n", True)
 
-    @bounty_board.command(name="remove_bounties", description="Remove one or more of your Archipelago bounties, as a comma seperated list")
-    async def remove_bounties(self, interaction: Interaction, item_names: str, aliases: str | None):
+    @bounty_board.command(name="end_bounties", description="End one or more of your Archipelago bounties, as a comma seperated list")
+    async def end_bounties(self, interaction: Interaction, item_names: str, aliases: str | None):
         if aliases:
             aliases = set(alias for raw_alias in aliases.split(',') if (alias := raw_alias.strip()))
             players = [database.get_player_by_alias(interaction.guild.id, alias) for alias in aliases]
@@ -284,14 +284,14 @@ class Archipelago(commands.Cog):
             response = ""
             item_names = set(item_name for raw_item_name in item_names.split(',') if (item_name := raw_item_name.strip()))
             for item_name in item_names:
-                result = self._remove_bounty(item_name, players)
+                result = self._end_bounty(item_name, players)
                 response += result[0]
                 ephemeral = False if not result[1] else ephemeral
             await interaction.response.send_message(response.strip(), ephemeral=ephemeral)
         else:
             await interaction.response.send_message("No player found. Either your aliases are incorrect, or I haven't connected to the server", ephemeral=True)
 
-    def _remove_bounty(self, item_name: str, players: list[database.Player]) -> tuple[str, bool]:
+    def _end_bounty(self, item_name: str, players: list[database.Player]) -> tuple[str, bool]:
         player_bounties = []
         for player in players:
             if (item := database.get_item_by_name(player, item_name)) and (bounty := database.get_bounty(player, item)):
@@ -303,9 +303,9 @@ class Archipelago(commands.Cog):
             return (f"More than 1 possible bounty found for item '{item_name}'. Use or modify the aliases argument to narrow your search.\n", True)
         else:
             player_bounty = player_bounties[0]
-            player_bounty[0].bounties.remove(player_bounty[1])
+            player_bounty[1].quantity = 0
             database.commit()
-            return (f"Bounty for {", ".join(f"<@{user.user_id}>" for user in database.get_users_by_player(player_bounty[0]))}'s {item_name} removed!\n", False)
+            return (f"Bounty for {", ".join(f"<@{user.user_id}>" for user in database.get_users_by_player(player_bounty[0]))}'s {item_name} ended!\n", False)
 
 
     @bounty_board.command(name="show_bounties", description="Get the current Archipelago bounties")
@@ -345,7 +345,7 @@ class Archipelago(commands.Cog):
             await interaction.followup.send("Item list:", file=outfile, ephemeral=True)
         elif players:
             zip_buffer = io.BytesIO()
-            with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
+            with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zip_file:
                 for player in players:
                     game = database.get_game(server_id=server.server_id, game_name=player.game_name)
                     content = "\n".join(item.item_name for item in game.items)
@@ -411,9 +411,9 @@ class Archipelago(commands.Cog):
             await interaction.followup.send("Server stopped")  
 
     def generate_multiworld(self, server_id: int):
-        volumes = [f"/home/rebel5611/mihono_bourbot/serverdata/archipelago/{server_id}/output:/server/output",
-                   f"/home/rebel5611/mihono_bourbot/serverdata/archipelago/{server_id}/Players:/server/Players",
-                   f"/home/rebel5611/mihono_bourbot/serverdata/archipelago/{server_id}/Worlds:/server/custom_worlds"]
+        volumes = [f"~/mihono_bourbot/serverdata/archipelago/{server_id}/output:/server/output",
+                   f"~/mihono_bourbot/serverdata/archipelago/{server_id}/Players:/server/Players",
+                   f"~/mihono_bourbot/serverdata/archipelago/{server_id}/Worlds:/server/custom_worlds"]
         
         config_file_path = f"/server/archipelago/{self.server_id}/host.yaml"
         if os.path.isfile(config_file_path): 
